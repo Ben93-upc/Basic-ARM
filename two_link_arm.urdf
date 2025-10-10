@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<robot name="two_link_arm">
+
+  <!-- 
+    Questo è un "link" virtuale che rappresenta il mondo. 
+    Serve come punto di ancoraggio per la base del robot.
+  -->
+  <link name="world"/>
+
+  <!-- 
+    Questo è un giunto "fisso" che collega il primo segmento del braccio (link1) al mondo.
+    'useFixedBase=True' in PyBullet fa qualcosa di simile, ma definirlo qui è più corretto.
+    <origin xyz="0 0 0.5"/> posiziona la base del braccio a 0.5m di altezza sull'asse Z.
+  -->
+  <joint name="base_to_link1" type="fixed">
+    <parent link="world"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.5"/> 
+  </joint>
+
+  <!-- =================================================================== -->
+  <!--                 DEFINIZIONE DEL PRIMO SEGMENTO (LINK 1)             -->
+  <!-- =================================================================== -->
+  <link name="link1">
+    <visual>
+      <geometry>
+        <!-- La forma visuale è un cilindro -->
+        <cylinder length="1.0" radius="0.05"/>
+      </geometry>
+      <!-- L'origine del cilindro è al suo centro geometrico. Lo spostiamo di 0.5 sull'asse Z
+           in modo che la sua base sia all'origine del frame del link. -->
+      <origin xyz="0 0 0.5" rpy="0 0 0"/>
+      <material name="blue">
+        <color rgba="0.2 0.4 0.8 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder length="1.0" radius="0.05"/>
+      </geometry>
+      <origin xyz="0 0 0.5" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="1.0"/> <!-- Massa di 1 kg -->
+      <!-- Matrice di inerzia per un cilindro. Può essere calcolata o approssimata. -->
+      <inertia ixx="0.083" ixy="0" ixz="0" iyy="0.083" iyz="0" izz="0.0025"/>
+      <origin xyz="0 0 0.5" rpy="0 0 0"/> <!-- Il centro di massa è al centro geometrico -->
+    </inertial>
+  </link>
+
+  <!-- =================================================================== -->
+  <!--                  DEFINIZIONE DEL PRIMO GIUNTO (JOINT 1)             -->
+  <!-- =================================================================== -->
+  <joint name="joint1" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <!-- Il giunto si trova alla fine del primo link (che è lungo 1.0m) -->
+    <origin xyz="0 0 1.0" rpy="0 0 0"/> 
+    <!-- L'asse di rotazione è l'asse Y -->
+    <axis xyz="0 1 0"/> 
+    <!-- Limiti del giunto: può ruotare liberamente tra -pi e +pi -->
+    <limit lower="-3.14" upper="3.14" effort="100" velocity="10"/>
+  </joint>
+
+  <!-- =================================================================== -->
+  <!--                DEFINIZIONE DEL SECONDO SEGMENTO (LINK 2)            -->
+  <!-- =================================================================== -->
+  <link name="link2">
+    <visual>
+      <geometry>
+        <cylinder length="1.0" radius="0.05"/>
+      </geometry>
+      <origin xyz="0 0 0.5" rpy="0 0 0"/>
+      <material name="red">
+        <color rgba="0.8 0.2 0.2 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder length="1.0" radius="0.05"/>
+      </geometry>
+      <origin xyz="0 0 0.5" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="1.0"/>
+      <inertia ixx="0.083" ixy="0" ixz="0" iyy="0.083" iyz="0" izz="0.0025"/>
+      <origin xyz="0 0 0.5" rpy="0 0 0"/>
+    </inertial>
+  </link>
+
+  <!-- 
+    Aggiungiamo un secondo giunto e un link "end_effector" per visualizzare la punta.
+    Questo non è strettamente necessario ma aiuta a identificare la fine del braccio.
+  -->
+  <joint name="joint2" type="revolute">
+    <parent link="link2"/>
+    <child link="end_effector"/>
+    <origin xyz="0 0 1.0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.14" upper="3.14" effort="50" velocity="10"/>
+  </joint>
+
+  <link name="end_effector">
+    <visual>
+      <geometry><sphere radius="0.07"/></geometry>
+      <material name="yellow"><color rgba="1 1 0 1"/></material>
+    </visual>
+    <collision>
+        <geometry><sphere radius="0.01"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+    </inertial>
+  </link>
+
+</robot>
